@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <h2 class="mb-4">{{ title }}</h2>
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.title.label(class="form-label") }}
+        {{ form.title(class="form-control", placeholder="Título de la tarea") }}
+        {% for error in form.title.errors %}
+          <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.description.label(class="form-label") }}
+        {{ form.description(class="form-control", rows=3, placeholder="Descripción") }}
+        {% for error in form.description.errors %}
+          <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="row mb-3">
+        <div class="col-md-6">
+          {{ form.due_date.label(class="form-label") }}
+          {{ form.due_date(class="form-control") }}
+          {% for error in form.due_date.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+        <div class="col-md-6">
+          {{ form.category.label(class="form-label") }}
+          {{ form.category(class="form-control", placeholder="Categoría") }}
+          {% for error in form.category.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="row mb-3">
+        <div class="col-md-6">
+          {{ form.priority.label(class="form-label") }}
+          {{ form.priority(class="form-select") }}
+        </div>
+        <div class="col-md-6">
+          {{ form.status.label(class="form-label") }}
+          {{ form.status(class="form-select") }}
+        </div>
+      </div>
+      {% if current_user.role in ['admin', 'manager'] %}
+      <div class="mb-3">
+        {{ form.assigned_to.label(class="form-label") }}
+        {{ form.assigned_to(class="form-select") }}
+      </div>
+      {% endif %}
+      <div class="mb-3">
+        {{ form.submit(class="btn btn-success w-100") }}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Gestión de Usuarios{% endblock %}
+{% block content %}
+<h2>Gestión de Usuarios</h2>
+<table class="table table-bordered table-hover align-middle mt-4">
+  <thead class="table-light">
+    <tr>
+      <th>ID</th>
+      <th>Usuario</th>
+      <th>Email</th>
+      <th>Rol</th>
+      <th>Estado</th>
+      <th>Fecha registro</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for user in users %}
+    <tr class="{% if not user.is_active %}table-secondary{% endif %}">
+      <td>{{ user.id }}</td>
+      <td>{{ user.username }}</td>
+      <td>{{ user.email }}</td>
+      <td>
+        <form method="POST" action="{{ url_for('change_user_role', user_id=user.id) }}" style="display:inline;">
+          <select name="role" class="form-select form-select-sm d-inline w-auto" onchange="this.form.submit()" {% if user.id == current_user.id %}disabled{% endif %}>
+            <option value="user" {% if user.role == 'user' %}selected{% endif %}>Usuario</option>
+            <option value="manager" {% if user.role == 'manager' %}selected{% endif %}>Manager</option>
+            <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
+          </select>
+        </form>
+      </td>
+      <td>
+        {% if user.is_active %}
+          <span class="badge bg-success">Activo</span>
+        {% else %}
+          <span class="badge bg-secondary">Inactivo</span>
+        {% endif %}
+      </td>
+      <td>{{ user.created_at.strftime('%d/%m/%Y') }}</td>
+      <td>
+        <form method="POST" action="{{ url_for('toggle_user_active', user_id=user.id) }}" style="display:inline;">
+          <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'Desactivar' if user.is_active else 'Activar' }}</button>
+        </form>
+        <a href="{{ url_for('admin_change_password', user_id=user.id) }}" class="btn btn-sm btn-outline-warning">Cambiar contraseña</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %} 

@@ -1,0 +1,13 @@
+/* style.css - Personalizaciones para Task Manager */
+body {
+    background-color: #f8f9fa;
+}
+.card-priority-high {
+    border-left: 5px solid #dc3545;
+}
+.card-priority-medium {
+    border-left: 5px solid #ffc107;
+}
+.card-priority-low {
+    border-left: 5px solid #198754;
+} 

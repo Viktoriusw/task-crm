@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Calendario de Citas{% endblock %}
+{% block head %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<h2 class="mb-4">Calendario de Citas</h2>
+<div id="calendar"></div>
+<!-- Modal para nueva cita -->
+<div class="modal fade" id="modalCitaRapida" tabindex="-1" aria-labelledby="modalCitaRapidaLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalCitaRapidaLabel">Nueva cita rápida</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body" id="cita-rapida-form-container">
+        <!-- Aquí se cargará el formulario por AJAX -->
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var calendarEl = document.getElementById('calendar');
+  var calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'dayGridMonth',
+    locale: 'es',
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'dayGridMonth,timeGridWeek,timeGridDay'
+    },
+    events: '/api/citas',
+    eventClick: function(info) {
+      info.jsEvent.preventDefault();
+      if (info.event.url) {
+        window.location.href = info.event.url;
+      }
+    },
+    dateClick: function(info) {
+      // Abrir modal y cargar formulario de nueva cita con la fecha seleccionada
+      const modal = new bootstrap.Modal(document.getElementById('modalCitaRapida'));
+      document.getElementById('cita-rapida-form-container').innerHTML = '<div class="text-center py-5"><div class="spinner-border"></div></div>';
+      fetch(`/citas/nueva?modal=1&fecha_inicio=${encodeURIComponent(info.dateStr)}`)
+        .then(res => res.text())
+        .then(html => {
+          document.getElementById('cita-rapida-form-container').innerHTML = html;
+        });
+      modal.show();
+    },
+    height: 'auto'
+  });
+  calendar.render();
+  window.calendar = calendar;
+});
+</script>
+{% endblock %} 

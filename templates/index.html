@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% if current_user.role == 'admin' %}
+<div class="row mb-4">
+  <div class="col-12">
+    <h2>Panel de control global (Administrador)</h2>
+    <div class="row mb-3">
+      <div class="col-6 col-md-3 mb-2">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title">Tareas totales</h5>
+            <p class="display-6">{{ stats.total }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 mb-2">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title">Pendientes</h5>
+            <p class="display-6 text-warning">{{ stats.pending }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 mb-2">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title">En progreso</h5>
+            <p class="display-6 text-info">{{ stats.in_progress }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 mb-2">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title">Completadas</h5>
+            <p class="display-6 text-success">{{ stats.completed }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <hr>
+    <div class="row">
+      <div class="col-md-6">
+        <h4>Últimas tareas</h4>
+        <ul class="list-group mb-3">
+          {% for t in all_tasks %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ t.title }} <span class="badge bg-secondary ms-2">{{ t.status|capitalize }}</span></span>
+            <span class="badge bg-info">{{ t.user.username }}</span>
+          </li>
+          {% else %}
+          <li class="list-group-item text-muted">Sin tareas recientes.</li>
+          {% endfor %}
+        </ul>
+        <h4>Últimas citas</h4>
+        <ul class="list-group mb-3">
+          {% for c in all_citas %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ c.titulo }} <span class="badge bg-secondary ms-2">{{ c.estado|capitalize }}</span></span>
+            <span class="badge bg-info">{{ c.usuario.username }}</span>
+          </li>
+          {% else %}
+          <li class="list-group-item text-muted">Sin citas recientes.</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="col-md-6">
+        <h4>Últimos clientes</h4>
+        <ul class="list-group mb-3">
+          {% for cl in all_clientes %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ cl.nombre }}</span>
+            <span class="badge bg-info">{{ cl.empresa or 'Sin empresa' }}</span>
+          </li>
+          {% else %}
+          <li class="list-group-item text-muted">Sin clientes recientes.</li>
+          {% endfor %}
+        </ul>
+        <h4>Últimas facturas</h4>
+        <ul class="list-group mb-3">
+          {% for f in all_facturas %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ f.numero }} - {{ f.concepto }}</span>
+            <span class="badge bg-info">{{ f.cliente.nombre }}</span>
+          </li>
+          {% else %}
+          <li class="list-group-item text-muted">Sin facturas recientes.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <h4>Tareas próximas a vencer</h4>
+    {% if upcoming_tasks %}
+      <ul class="list-group">
+        {% for task in upcoming_tasks %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ task.title }} <span class="badge bg-secondary ms-2">{{ task.due_date.strftime('%d/%m/%Y') }}</span></span>
+          <span class="badge bg-danger">{{ task.days_left }} días restantes</span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted">No hay tareas próximas a vencer.</p>
+    {% endif %}
+    <h4 class="mt-4">Notificaciones</h4>
+    {% if notifications %}
+      <ul class="list-group mb-3">
+        {% for note in notifications %}
+        <li class="list-group-item">{{ note }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted">Sin notificaciones.</p>
+    {% endif %}
+    {% if citas_hoy %}
+      <div class="alert alert-warning">
+        <strong>Citas para hoy:</strong>
+        <ul class="mb-0">
+        {% for cita in citas_hoy %}
+          <li><a href="{{ url_for('detalle_cita', cita_id=cita.id) }}">{{ cita.titulo }}</a> ({{ cita.fecha_inicio.strftime('%H:%M') }})</li>
+        {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+    {% if citas_24h %}
+      <div class="alert alert-info">
+        <strong>Citas próximas 24h:</strong>
+        <ul class="mb-0">
+        {% for cita in citas_24h %}
+          <li><a href="{{ url_for('detalle_cita', cita_id=cita.id) }}">{{ cita.titulo }}</a> ({{ cita.fecha_inicio.strftime('%d/%m %H:%M') }})</li>
+        {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="row mb-4">
+  <div class="col-md-8">
+    <h2>Bienvenido, {{ current_user.username }}!</h2>
+    <p class="lead">Resumen de tus tareas:</p>
+    <div class="row">
+      <div class="col-6 col-md-3 mb-2">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title">Total</h5>
+            <p class="display-6">{{ stats.total }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 mb-2">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title">Pendientes</h5>
+            <p class="display-6 text-warning">{{ stats.pending }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 mb-2">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title">En progreso</h5>
+            <p class="display-6 text-info">{{ stats.in_progress }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 mb-2">
+        <div class="card text-center">
+          <div class="card-body">
+            <h5 class="card-title">Completadas</h5>
+            <p class="display-6 text-success">{{ stats.completed }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <hr>
+    <h4>Tareas próximas a vencer</h4>
+    {% if upcoming_tasks %}
+      <ul class="list-group">
+        {% for task in upcoming_tasks %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ task.title }} <span class="badge bg-secondary ms-2">{{ task.due_date.strftime('%d/%m/%Y') }}</span></span>
+          <span class="badge bg-danger">{{ task.days_left }} días restantes</span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted">No hay tareas próximas a vencer.</p>
+    {% endif %}
+  </div>
+  <div class="col-md-4">
+    <h4>Notificaciones</h4>
+    {% if notifications %}
+      <ul class="list-group mb-3">
+        {% for note in notifications %}
+        <li class="list-group-item">{{ note }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted">Sin notificaciones.</p>
+    {% endif %}
+    {% if citas_hoy %}
+      <div class="alert alert-warning">
+        <strong>Citas para hoy:</strong>
+        <ul class="mb-0">
+        {% for cita in citas_hoy %}
+          <li><a href="{{ url_for('detalle_cita', cita_id=cita.id) }}">{{ cita.titulo }}</a> ({{ cita.fecha_inicio.strftime('%H:%M') }})</li>
+        {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+    {% if citas_24h %}
+      <div class="alert alert-info">
+        <strong>Citas próximas 24h:</strong>
+        <ul class="mb-0">
+        {% for cita in citas_24h %}
+          <li><a href="{{ url_for('detalle_cita', cita_id=cita.id) }}">{{ cita.titulo }}</a> ({{ cita.fecha_inicio.strftime('%d/%m %H:%M') }})</li>
+        {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %} 

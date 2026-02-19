@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Registro de Ventas</h1>
+        <div>
+            <a href="{{ url_for('nueva_venta') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nueva Venta
+            </a>
+            <a href="{{ url_for('grafico_ventas') }}" class="btn btn-info">
+                <i class="fas fa-chart-line"></i> Ver Gráfico
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label for="start_date" class="form-label">Fecha Inicio</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date" value="{{ request.args.get('start_date', '') }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="end_date" class="form-label">Fecha Fin</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date" value="{{ request.args.get('end_date', '') }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="comercial" class="form-label">Comercial</label>
+                    <input type="text" class="form-control" id="comercial" name="comercial" value="{{ request.args.get('comercial', '') }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="lugar" class="form-label">Lugar</label>
+                    <input type="text" class="form-control" id="lugar" name="lugar" value="{{ request.args.get('lugar', '') }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="order_by" class="form-label">Ordenar por</label>
+                    <select class="form-select" id="order_by" name="order_by">
+                        <option value="fecha" {% if request.args.get('order_by') == 'fecha' %}selected{% endif %}>Fecha</option>
+                        <option value="cantidad" {% if request.args.get('order_by') == 'cantidad' %}selected{% endif %}>Cantidad</option>
+                        <option value="nombre" {% if request.args.get('order_by') == 'nombre' %}selected{% endif %}>Nombre</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Filtrar</button>
+                    <a href="{{ url_for('ventas') }}" class="btn btn-secondary">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla de Ventas -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Agente</th>
+                            <th>Lugar</th>
+                            <th>Cantidad</th>
+                            <th>Cliente</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for venta in ventas %}
+                        <tr>
+                            <td>{{ venta.fecha.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ venta.nombre }}</td>
+                            <td>{{ venta.lugar }}</td>
+                            <td>{{ "%.2f"|format(venta.cantidad) }}</td>
+                            <td>{{ venta.cliente.nombre if venta.cliente else '-' }}</td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="{{ url_for('editar_venta', venta_id=venta.id) }}" class="btn btn-sm btn-warning">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ venta.id }}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Modal de Confirmación de Eliminación -->
+                                <div class="modal fade" id="deleteModal{{ venta.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Confirmar Eliminación</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                ¿Estás seguro de que deseas eliminar esta venta?
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                <form action="{{ url_for('eliminar_venta', venta_id=venta.id) }}" method="POST">
+                                                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end">Total:</th>
+                            <th>{{ "%.2f"|format(total) }}</th>
+                            <th colspan="2"></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

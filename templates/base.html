@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Task Manager{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+        }
+        .sidebar {
+            position: fixed;
+            top: 56px;
+            bottom: 0;
+            left: 0;
+            z-index: 1030;
+            width: 240px;
+            padding-top: 1rem;
+            background-color: #fff;
+            border-right: 1px solid #e9ecef;
+        }
+        .sidebar .nav-link {
+            color: #333;
+            font-weight: 500;
+            padding: 0.75rem 1.25rem;
+        }
+        .sidebar .nav-link.active, .sidebar .nav-link:hover {
+            color: #007bff;
+            background: #e9ecef;
+        }
+        .sidebar .nav-link i {
+            margin-right: 0.5rem;
+            width: 20px;
+            text-align: center;
+        }
+        .sidebar-heading {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            padding: 0.75rem 1.25rem 0.25rem 1.25rem;
+        }
+        .main-content {
+            margin-left: 240px;
+            padding: 86px 20px 20px 20px;
+            min-height: 100vh;
+            transition: margin-left 0.3s;
+        }
+        @media (max-width: 991.98px) {
+            .sidebar {
+                display: none;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 86px 10px 10px 10px;
+            }
+        }
+        .offcanvas-sidebar {
+            width: 240px !important;
+        }
+        .navbar {
+            min-height: 56px;
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container-fluid">
+            {% if current_user.is_authenticated %}
+            <button class="btn btn-dark d-lg-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas" aria-controls="sidebarOffcanvas">
+                <i class="fas fa-bars"></i>
+            </button>
+            {% endif %}
+    <a class="navbar-brand" href="{{ url_for('index') }}">Task Manager</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        {% if current_user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('factura_nueva') }}">
+                                <i class="fas fa-file-invoice"></i> Generar Factura
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('calendario_citas') }}">
+                                <i class="fas fa-calendar-alt"></i> Calendario
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('profile') }}">
+                                <i class="fas fa-user"></i> {{ current_user.username }}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('logout') }}">
+                                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                            </a>
+                        </li>
+        {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('login') }}">
+                                <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('register') }}">
+                                <i class="fas fa-user-plus"></i> Registrarse
+                            </a>
+                        </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+    {% if current_user.is_authenticated %}
+    <!-- Sidebar fija en escritorio -->
+    <nav class="sidebar d-none d-lg-block">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'tasks' %}active{% endif %}" href="{{ url_for('tasks') }}">
+                    <i class="fas fa-tasks"></i> Mis Tareas
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'ventas' %}active{% endif %}" href="{{ url_for('ventas') }}">
+                    <i class="fas fa-chart-line"></i> Ventas
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'clientes' %}active{% endif %}" href="{{ url_for('clientes') }}">
+                    <i class="fas fa-users"></i> Clientes
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'citas' %}active{% endif %}" href="{{ url_for('citas') }}">
+                    <i class="fas fa-calendar-alt"></i> Citas
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'facturas' %}active{% endif %}" href="{{ url_for('facturas') }}">
+                    <i class="fas fa-file-invoice"></i> Facturas
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'grupos' %}active{% endif %}" href="{{ url_for('grupos') }}">
+                    <i class="fas fa-users"></i> Grupos
+                </a>
+            </li>
+            {% if current_user.role in ['admin', 'manager'] %}
+            <li class="sidebar-heading">Administración</li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'user_list' %}active{% endif %}" href="{{ url_for('user_list') }}">
+                    <i class="fas fa-user-cog"></i> Usuarios
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'todas_las_tareas' %}active{% endif %}" href="{{ url_for('todas_las_tareas') }}">
+                    <i class="fas fa-list-check"></i> Todas las Tareas
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    <!-- Sidebar offcanvas solo en móvil -->
+    <div class="offcanvas offcanvas-start offcanvas-sidebar d-lg-none" tabindex="-1" id="sidebarOffcanvas" aria-labelledby="sidebarOffcanvasLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="sidebarOffcanvasLabel">Menú</h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'tasks' %}active{% endif %}" href="{{ url_for('tasks') }}">
+                        <i class="fas fa-tasks"></i> Mis Tareas
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'ventas' %}active{% endif %}" href="{{ url_for('ventas') }}">
+                        <i class="fas fa-chart-line"></i> Ventas
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'clientes' %}active{% endif %}" href="{{ url_for('clientes') }}">
+                        <i class="fas fa-users"></i> Clientes
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'citas' %}active{% endif %}" href="{{ url_for('citas') }}">
+                        <i class="fas fa-calendar-alt"></i> Citas
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'facturas' %}active{% endif %}" href="{{ url_for('facturas') }}">
+                        <i class="fas fa-file-invoice"></i> Facturas
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'grupos' %}active{% endif %}" href="{{ url_for('grupos') }}">
+                        <i class="fas fa-users"></i> Grupos
+                    </a>
+                </li>
+                {% if current_user.role in ['admin', 'manager'] %}
+                <li class="sidebar-heading">Administración</li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'user_list' %}active{% endif %}" href="{{ url_for('user_list') }}">
+                        <i class="fas fa-user-cog"></i> Usuarios
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'todas_las_tareas' %}active{% endif %}" href="{{ url_for('todas_las_tareas') }}">
+                        <i class="fas fa-list-check"></i> Todas las Tareas
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    <main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+{% block scripts %}{% endblock %}
+    <script>
+    // Cerrar el offcanvas al pulsar cualquier enlace del menú lateral en móvil, sin bloquear la navegación
+    document.addEventListener('DOMContentLoaded', function() {
+        var sidebarOffcanvas = document.getElementById('sidebarOffcanvas');
+        if (sidebarOffcanvas) {
+            sidebarOffcanvas.querySelectorAll('a.nav-link').forEach(function(link) {
+                link.addEventListener('click', function() {
+                    var offcanvas = bootstrap.Offcanvas.getInstance(sidebarOffcanvas);
+                    if (offcanvas && window.innerWidth < 992) {
+                        offcanvas.hide();
+                    }
+                });
+            });
+        }
+    });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Grupo: {{ grupo.nombre }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>{{ grupo.nombre }}</h2>
+  <div>
+    <a href="{{ url_for('editar_grupo', grupo_id=grupo.id) }}" class="btn btn-outline-secondary">Editar</a>
+    {% if grupo.usuario_id == current_user.id or current_user.role in ['admin', 'manager'] %}
+    <a href="{{ url_for('transferir_grupo', grupo_id=grupo.id) }}" class="btn btn-outline-warning">Transferir</a>
+    {% endif %}
+    <a href="{{ url_for('grupos') }}" class="btn btn-secondary">Volver</a>
+  </div>
+</div>
+<div class="mb-3">
+  <strong>Notas:</strong>
+  <div class="border rounded p-2 bg-light">{{ grupo.notas or 'Sin notas' }}</div>
+</div>
+<div class="mb-3">
+  <strong>Clientes asignados:</strong>
+  <ul>
+    {% for cliente in grupo.clientes %}
+      <li><a href="{{ url_for('detalle_cliente', cliente_id=cliente.id) }}">{{ cliente.nombre }}</a></li>
+    {% else %}
+      <li class="text-muted">No hay clientes asignados.</li>
+    {% endfor %}
+  </ul>
+</div>
+<div class="mb-3">
+  <div class="d-flex justify-content-between align-items-center">
+    <strong>Citas asociadas al grupo:</strong>
+    <a href="{{ url_for('nueva_cita') }}?grupo_id={{ grupo.id }}" class="btn btn-sm btn-success">+ Añadir cita</a>
+  </div>
+  <ul>
+    {% for cita in grupo.citas %}
+      <li>
+        <a href="{{ url_for('editar_cita', cita_id=cita.id) }}">{{ cita.titulo }}</a>
+        ({{ cita.fecha_inicio.strftime('%d/%m/%Y %H:%M') }})
+      </li>
+    {% else %}
+      <li class="text-muted">No hay citas asociadas a este grupo.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %} 

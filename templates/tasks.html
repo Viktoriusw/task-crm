@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Mis Tareas{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Mis Tareas</h2>
+  <a href="{{ url_for('create_task') }}" class="btn btn-success">+ Nueva tarea</a>
+</div>
+<form class="row g-2 mb-4" method="get">
+  {% if users %}
+  <div class="col-md-2">
+    <select name="assigned_to" class="form-select">
+      <option value="">Asignado a</option>
+      {% for user in users %}
+      <option value="{{ user.id }}" {% if assigned_to_selected == user.id %}selected{% endif %}>{{ user.username }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <div class="col-md-2">
+    <select name="status" class="form-select">
+      <option value="">Estado</option>
+      <option value="pending" {% if request.args.get('status') == 'pending' %}selected{% endif %}>Pendiente</option>
+      <option value="in_progress" {% if request.args.get('status') == 'in_progress' %}selected{% endif %}>En progreso</option>
+      <option value="completed" {% if request.args.get('status') == 'completed' %}selected{% endif %}>Completada</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="priority" class="form-select">
+      <option value="">Prioridad</option>
+      <option value="high" {% if request.args.get('priority') == 'high' %}selected{% endif %}>Alta</option>
+      <option value="medium" {% if request.args.get('priority') == 'medium' %}selected{% endif %}>Media</option>
+      <option value="low" {% if request.args.get('priority') == 'low' %}selected{% endif %}>Baja</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <input type="text" name="category" class="form-control" placeholder="Categoría" value="{{ request.args.get('category', '') }}">
+  </div>
+  <div class="col-md-3">
+    <input type="text" name="search" class="form-control" placeholder="Buscar..." value="{{ request.args.get('search', '') }}">
+  </div>
+  <div class="col-md-2">
+    <select name="order_by" class="form-select">
+      <option value="created_at" {% if request.args.get('order_by') == 'created_at' %}selected{% endif %}>Fecha creación</option>
+      <option value="due_date" {% if request.args.get('order_by') == 'due_date' %}selected{% endif %}>Fecha límite</option>
+      <option value="priority" {% if request.args.get('order_by') == 'priority' %}selected{% endif %}>Prioridad</option>
+    </select>
+  </div>
+  <div class="col-md-1">
+    <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+  </div>
+</form>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+  {% for task in tasks %}
+  <div class="col">
+    <div class="card mb-3 card-priority-{{ task.priority }}">
+      <div class="card-body">
+        <h5 class="card-title">{{ task.title }}</h5>
+        <p class="card-text">{{ task.description|truncate(100) }}</p>
+        <p class="mb-1"><span class="badge bg-secondary">{{ task.category }}</span></p>
+        {% if task.assigned_to %}
+        <p class="mb-1"><span class="badge bg-info text-dark">Asignada a: {{ task.assigned_to.username }}</span></p>
+        {% endif %}
+        <p class="mb-1">
+          <span class="badge bg-{{ 'danger' if task.priority == 'high' else 'warning' if task.priority == 'medium' else 'success' }}">{{ task.priority|capitalize }}</span>
+          <span class="badge bg-{{ 'warning' if task.status == 'pending' else 'info' if task.status == 'in_progress' else 'success' }}">{{ task.status|replace('_', ' ')|capitalize }}</span>
+        </p>
+        <p class="mb-1">Fecha límite: <strong>{{ task.due_date.strftime('%d/%m/%Y') if task.due_date else '-' }}</strong></p>
+        <p class="mb-1 text-muted">Días restantes: {{ task.days_left }}</p>
+        <div class="d-flex justify-content-end gap-2">
+          <a href="{{ url_for('edit_task', task_id=task.id) }}" class="btn btn-sm btn-outline-primary">Editar</a>
+          <form method="POST" action="{{ url_for('delete_task', task_id=task.id) }}" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas eliminar esta tarea?');">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+    <p class="text-muted">No hay tareas para mostrar.</p>
+  {% endfor %}
+</div>
+{% endblock %} 

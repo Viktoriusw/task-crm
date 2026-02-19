@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Citas{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Citas</h2>
+  <a href="{{ url_for('nueva_cita') }}" class="btn btn-success">+ Nueva cita</a>
+</div>
+<table class="table table-bordered table-hover align-middle">
+  <thead class="table-light">
+    <tr>
+      <th>Título</th>
+      <th>Cliente</th>
+      <th>Usuario asignado</th>
+      <th>Fecha y hora</th>
+      <th>Estado</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for cita in citas %}
+    <tr>
+      <td>{{ cita.titulo }}</td>
+      <td>{{ cita.cliente.nombre }}</td>
+      <td>{{ cita.usuario.username }}</td>
+      <td>{{ cita.fecha_inicio.strftime('%d/%m/%Y %H:%M') }}{% if cita.fecha_fin %} - {{ cita.fecha_fin.strftime('%H:%M') }}{% endif %}</td>
+      <td><span class="badge bg-{{ 'secondary' if cita.estado == 'pendiente' else 'info' if cita.estado == 'confirmada' else 'danger' if cita.estado == 'cancelada' else 'success' }}">{{ cita.estado.capitalize() }}</span></td>
+      <td>
+        <a href="{{ url_for('editar_cita', cita_id=cita.id) }}" class="btn btn-sm btn-outline-primary">Editar</a>
+        <form method="POST" action="{{ url_for('eliminar_cita', cita_id=cita.id) }}" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas eliminar esta cita?');">
+          <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-muted">No hay citas registradas.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %} 

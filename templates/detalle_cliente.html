@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Detalle de Cliente{% endblock %}
+{% block content %}
+<h2 class="mb-3">{{ cliente.nombre }}</h2>
+<div class="card mb-4">
+  <div class="card-body">
+    <p><strong>Email:</strong> {{ cliente.email or '-' }}</p>
+    <p><strong>Teléfono:</strong> {{ cliente.telefono or '-' }}</p>
+    <p><strong>Empresa:</strong> {{ cliente.empresa or '-' }}</p>
+    <p><strong>Notas:</strong> {{ cliente.notas or '-' }}</p>
+    <a href="{{ url_for('editar_cliente', cliente_id=cliente.id) }}" class="btn btn-sm btn-outline-primary">Editar</a>
+    <a href="{{ url_for('clientes') }}" class="btn btn-sm btn-secondary">Volver a clientes</a>
+  </div>
+</div>
+<h4>Citas de este cliente</h4>
+<table class="table table-bordered table-hover align-middle">
+  <thead class="table-light">
+    <tr>
+      <th>Título</th>
+      <th>Usuario asignado</th>
+      <th>Fecha y hora</th>
+      <th>Estado</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for cita in citas %}
+    <tr>
+      <td><a href="{{ url_for('detalle_cita', cita_id=cita.id) }}">{{ cita.titulo }}</a></td>
+      <td>{{ cita.usuario.username }}</td>
+      <td>{{ cita.fecha_inicio.strftime('%d/%m/%Y %H:%M') }}{% if cita.fecha_fin %} - {{ cita.fecha_fin.strftime('%H:%M') }}{% endif %}</td>
+      <td><span class="badge bg-{{ 'secondary' if cita.estado == 'pendiente' else 'info' if cita.estado == 'confirmada' else 'danger' if cita.estado == 'cancelada' else 'success' }}">{{ cita.estado.capitalize() }}</span></td>
+      <td>
+        <a href="{{ url_for('editar_cita', cita_id=cita.id) }}" class="btn btn-sm btn-outline-primary">Editar</a>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="text-muted">No hay citas para este cliente.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %} 

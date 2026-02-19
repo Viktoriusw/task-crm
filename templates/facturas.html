@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Facturas{% endblock %}
+{% block content %}
+<h2 class="mb-3">Facturas{% if cliente %} de {{ cliente.nombre }}{% endif %}</h2>
+<table class="table table-bordered table-hover align-middle">
+  <thead class="table-light">
+    <tr>
+      <th>Nº</th>
+      <th>Fecha</th>
+      <th>Cliente</th>
+      <th>Concepto</th>
+      <th>Importe</th>
+      <th>Emisor</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for factura in facturas %}
+    <tr>
+      <td><a href="{{ url_for('detalle_factura', factura_id=factura.id) }}">{{ factura.numero }}</a></td>
+      <td>{{ factura.fecha.strftime('%d/%m/%Y') }}</td>
+      <td><a href="{{ url_for('detalle_cliente', cliente_id=factura.cliente.id) }}">{{ factura.cliente.nombre }}</a></td>
+      <td>{{ factura.concepto }}</td>
+      <td>{{ factura.importe }} €</td>
+      <td>{{ factura.usuario.username }}</td>
+      <td>
+        <a href="{{ url_for('descargar_factura_pdf', factura_id=factura.id) }}" class="btn btn-sm btn-outline-success">PDF</a>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-muted">No hay facturas registradas.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %} 

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Transferir grupo: {{ grupo.nombre }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card">
+      <div class="card-header">
+        <h4 class="mb-0">Transferir grupo: {{ grupo.nombre }}</h4>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.usuario_id.label(class="form-label") }}
+            {{ form.usuario_id(class="form-select") }}
+            {% for error in form.usuario_id.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.submit(class="btn btn-primary w-100") }}
+            <a href="{{ url_for('grupos') }}" class="btn btn-secondary w-100 mt-2">Cancelar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} 

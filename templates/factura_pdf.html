@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Factura {{ numero }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .emisor, .cliente { width: 45%; }
+        .factura-info { margin-top: 20px; }
+        .factura-table { width: 100%; border-collapse: collapse; margin-top: 30px; }
+        .factura-table th, .factura-table td { border: 1px solid #ccc; padding: 8px; }
+        .factura-table th { background: #f8f8f8; }
+        .total { text-align: right; font-size: 1.2em; font-weight: bold; }
+        .notas { margin-top: 30px; font-size: 0.95em; color: #555; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="emisor">
+        <h2>{{ emisor.username|capitalize }}</h2>
+        <p>Email: {{ emisor.email }}</p>
+        <!-- Puedes añadir aquí más datos de tu empresa -->
+    </div>
+    <div class="cliente">
+        <h3>Cliente</h3>
+        <p><strong>{{ cliente.nombre }}</strong></p>
+        <p>Email: {{ cliente.email or '-' }}</p>
+        <p>Teléfono: {{ cliente.telefono or '-' }}</p>
+        <p>Empresa: {{ cliente.empresa or '-' }}</p>
+    </div>
+</div>
+<div class="factura-info">
+    <p><strong>Factura Nº:</strong> {{ numero }}</p>
+    <p><strong>Fecha de emisión:</strong> {{ fecha.strftime('%d/%m/%Y') }}</p>
+</div>
+<table class="factura-table">
+    <thead>
+        <tr>
+            <th>Concepto</th>
+            <th>Importe</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>{{ concepto }}</td>
+            <td>{{ importe }} €</td>
+        </tr>
+    </tbody>
+    <tfoot>
+        <tr>
+            <td class="total">Total</td>
+            <td class="total">{{ importe }} €</td>
+        </tr>
+    </tfoot>
+</table>
+{% if notas %}
+<div class="notas">
+    <strong>Notas:</strong> {{ notas }}
+</div>
+{% endif %}
+</body>
+</html> 

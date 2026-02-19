@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Detalle de Factura{% endblock %}
+{% block content %}
+<h2 class="mb-3">Factura Nº {{ factura.numero }}</h2>
+<div class="card mb-4">
+  <div class="card-body">
+    <p><strong>Fecha:</strong> {{ factura.fecha.strftime('%d/%m/%Y') }}</p>
+    <p><strong>Cliente:</strong> <a href="{{ url_for('detalle_cliente', cliente_id=factura.cliente.id) }}">{{ factura.cliente.nombre }}</a></p>
+    <p><strong>Concepto:</strong> {{ factura.concepto }}</p>
+    <p><strong>Importe:</strong> {{ factura.importe }} €</p>
+    <p><strong>Notas:</strong> {{ factura.notas or '-' }}</p>
+    <p><strong>Emisor:</strong> {{ factura.usuario.username }}</p>
+    <a href="{{ url_for('descargar_factura_pdf', factura_id=factura.id) }}" class="btn btn-success">Descargar PDF</a>
+    <a href="{{ url_for('facturas') }}" class="btn btn-secondary">Volver a facturas</a>
+  </div>
+</div>
+{% endblock %} 
